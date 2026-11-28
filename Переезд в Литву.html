@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="icon" type="image/png" href="/_blob/d63f893dda1be76d93f19250004544ec">
+<link rel="apple-touch-icon" href="/_blob/d63f893dda1be76d93f19250004544ec">
+<title>Переезд в Литву</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#e6ebf1;--d:#c3cad4;--l:#ffffff;--t:#2b3440;--m:#7b8594;--ac:#3b7cf6;--ok:#30a46c;--bad:#e5484d}
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:560px;padding:0 16px 40px;background:var(--bg);color:var(--t);font:16px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif}
+.card{background:var(--bg);border-radius:22px;box-shadow:8px 8px 16px var(--d),-8px -8px 16px var(--l);padding:18px;margin:14px 0}
+.inset{width:100%;min-width:0;background:var(--bg);border:0;border-radius:14px;padding:12px 14px;font:inherit;color:var(--t);box-shadow:inset 4px 4px 8px var(--d),inset -4px -4px 8px var(--l);outline:none}
+select.inset{width:auto}
+button{font:inherit;color:var(--t);background:var(--bg);border:0;border-radius:16px;padding:12px 16px;cursor:pointer;box-shadow:6px 6px 12px var(--d),-6px -6px 12px var(--l)}
+button:active{box-shadow:inset 3px 3px 6px var(--d),inset -3px -3px 6px var(--l)}
+.on{color:var(--ac);font-weight:600}
+.seg{display:flex;gap:10px;overflow-x:auto;margin:0 -16px;padding:10px 16px 22px;scrollbar-width:none;-ms-overflow-style:none}
+.seg::-webkit-scrollbar{display:none}
+.pill{padding:9px 14px;border-radius:14px;white-space:nowrap;font-size:15px}
+.row{display:flex;align-items:center;gap:12px;padding:14px 2px;border-bottom:1px solid var(--d)}
+.chk{width:28px;height:28px;flex:none;border-radius:50%;padding:0;display:grid;place-items:center;color:var(--ok);font-weight:700;box-shadow:inset 3px 3px 6px var(--d),inset -3px -3px 6px var(--l)}
+.done .t{text-decoration:line-through;opacity:.5}
+.t{font-weight:500}
+.muted{color:var(--m);font-size:14px}
+.price{font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.big{font-size:26px;font-weight:700;margin:4px 0 8px;font-variant-numeric:tabular-nums}
+.bar{height:10px;border-radius:10px;overflow:hidden;margin:10px 0;box-shadow:inset 2px 2px 4px var(--d),inset -2px -2px 4px var(--l)}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#8ab8ff,var(--ac))}
+.err{color:var(--bad);font-size:14px;min-height:20px;margin:6px 0 0}
+.lnk{color:var(--ac);font-size:14px;text-decoration:none}
+.sw{position:relative;display:inline-block;width:52px;height:30px;flex:none}
+.sw input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer;z-index:1}
+.sw span{position:absolute;inset:0;border-radius:15px;background:var(--bg);box-shadow:inset 3px 3px 6px var(--d),inset -3px -3px 6px var(--l);transition:background .2s}
+.sw span::after{content:'';position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:var(--bg);box-shadow:3px 3px 6px var(--d),-3px -3px 6px var(--l);transition:transform .2s}
+.sw input:checked+span{background:var(--ok)}
+.sw input:checked+span::after{transform:translateX(22px)}
+.chk.doing{color:var(--ac)}
+.tag{font-size:12px;color:var(--ac);font-weight:600;margin-left:4px}
+#toast{position:fixed;top:calc(env(safe-area-inset-top,0px) + 12px);left:50%;transform:translateX(-50%);width:calc(100% - 32px);max-width:520px;background:var(--bg);border-radius:18px;box-shadow:8px 8px 16px var(--d),-8px -8px 16px var(--l);padding:14px 16px;font-size:15px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:20}
+#bg{position:fixed;inset:0;background:rgba(30,40,55,.3);display:flex;align-items:flex-end;justify-content:center;z-index:9}
+.sheet{width:100%;max-width:560px;background:var(--bg);border-radius:26px 26px 0 0;padding:22px 18px 30px;box-shadow:0 -8px 24px rgba(0,0,0,.12)}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="ov"></div>
+<div id="toast"></div>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const C={UAH:'₴',EUR:'€',USD:'$'};
+const TABS=[['transport','Транспорт'],['kid','Есении'],['adult','Нам'],['dog','Булкам'],['house','Жильё'],['doc','Документы'],['log','История']];
+const S={db:null,me:'',tab:'transport',items:[],money:{saved:0,cur:'UAH'},rates:{USD:0,EUR:0,date:''},auth:undefined,err:'',edit:null,last:'',ren:null,disab:[],log:[],seen:0,t0:Date.now(),notified:new Set(),tt:null};
+
+const n0=v=>Math.round(v).toLocaleString('ru-RU');
+const fm=(v,c)=>isFinite(v)?n0(v)+' '+C[c]:'—';
+const money=u=>`<div class="big">${fm(u,'UAH')}</div><div class="muted">${fm(u/S.rates.USD,'USD')} · ${fm(u/S.rates.EUR,'EUR')}</div>`;
+const toUAH=i=>(+i.price||0)*(i.cur==='UAH'?1:(S.rates[i.cur]||0));
+const sum=l=>l.reduce((s,i)=>s+toUAH(i),0);
+const safeUrl=u=>/^https:\/\//.test(u||'');
+const fail=()=>{S.err='Не сохранилось. Проверьте связь и права доступа.';render();};
+async function hash(s){const d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('move:'+s));return [...new Uint8Array(d)].map(b=>b.toString(16).padStart(2,'0')).join('');}
+
+function loginHTML(){
+  const first=S.auth===null;
+  return `<div class="card" style="margin-top:12vh;text-align:center">
+  <h2 style="margin:0 0 4px">Переезд в Литву</h2>
+  <p class="muted">${first?'Первый вход: придумайте общий пароль':'Войдите общим паролем'}</p>
+  <select class="inset" id="who" style="width:100%;margin:12px 0"><option>Заечка</option><option>Кицюнечка</option></select>
+  <input class="inset" id="pw" type="password" placeholder="Пароль" style="margin-bottom:10px">
+  ${first?'<input class="inset" id="pw2" type="password" placeholder="Повторите пароль" style="margin-bottom:10px">':''}
+  <button class="on" data-act="login" style="width:100%">${first?'Сохранить и войти':'Войти'}</button>
+  <p class="err">${esc(S.err)}</p></div>`;
+}
+
+function mainHTML(){
+  const L=S.items.filter(i=>i.tab===S.tab), all=sum(S.items.filter(i=>i.tab!=='house'&&i.tab!=='transport'))+houseAvg()+transAvg(), sv=toUAH({price:S.money.saved,cur:S.money.cur}), left=Math.max(0,all-sv), pct=all?Math.min(100,sv/all*100):0;
+  return `<div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px">
+  <div><div class="muted">Вы вошли: ${esc(S.me)}</div><h2 style="margin:2px 0 0">Переезд в Литву</h2></div>
+  <button data-act="logout">Выйти</button></div>
+  <div class="card">
+    <div class="muted">Всего нужно на переезд</div>${money(all)}${houseOpts().length?`<div class='muted' style='margin-top:6px'>в том числе жильё (средняя): ${fm(houseAvg(),'UAH')}</div>`:''}${transOpts().length?`<div class='muted' style='margin-top:6px'>в том числе транспорт (средняя): ${fm(transAvg(),'UAH')}</div>`:''}
+    <div class="bar"><i style="width:${pct.toFixed(1)}%"></i></div>
+    <div class="muted">Отложено на переезд</div>
+    <div style="display:flex;gap:8px;margin:8px 0 16px"><input class="inset" id="sv" type="number" min="0" placeholder="0" value="${S.money.saved||''}"><select class="inset" id="svc">${['UAH','EUR','USD'].map(c=>`<option${c===S.money.cur?' selected':''}>${c}</option>`).join('')}</select></div>
+    <div class="muted">Ещё нужно отложить</div>${money(left)}
+  </div>
+  <p class="err">${esc(S.err)}</p>
+  <div class="seg">${TABS.map(([k,l])=>`<button class="pill${k===S.tab?' on':''}" data-act="tab" data-k="${k}">${k==='log'&&unseen()?l+' ('+unseen()+')':l}</button>`).join('')}</div>
+  ${S.tab==='adult'?`<div class='card'>${disabHTML()}</div>`:''}
+  ${S.tab==='house'?`<div class='card'>${houseHTML()}</div>`:''}
+  ${S.tab==='transport'?`<div class='card'>${transHTML()}</div>`:''}
+  <div class="card">
+    <div class="muted" style="margin-bottom:4px">${esc(TABS.find(t=>t[0]===S.tab)[1])}${S.tab==='log'?': все изменения':S.tab==='house'||S.tab==='transport'?`: вариантов ${L.length}`:`: готово ${L.filter(i=>i.done).length} из ${L.length} · ${fm(sum(L),'UAH')}`}</div>
+    ${S.tab==='log'?logHTML():L.map(rowHTML).join('')||'<p class="muted">Пока пусто. Добавьте первый пункт.</p>'}
+    ${S.tab==='log'?'':`<button data-act="add" style="width:100%;margin-top:14px">+ Добавить ${S.tab==='house'||S.tab==='transport'?'вариант':'пункт'}</button>`}
+  </div>
+  <div class="card">
+    <div class="muted">Курс ПриватБанка: сколько гривен за 1 единицу</div>
+    <div style="display:flex;gap:10px;margin:10px 0 8px"><label class="muted" style="flex:1">USD<input class="inset" id="rUSD" type="number" step="0.01" value="${S.rates.USD||''}"></label><label class="muted" style="flex:1">EUR<input class="inset" id="rEUR" type="number" step="0.01" value="${S.rates.EUR||''}"></label></div>
+    <div class="muted">Дата курса: ${esc(S.rates.date||'—')}</div>
+  </div>`;
+}
+
+const rowHTML=i=>`<div class="row${i.done?' done':''}">
+  <button class="chk" data-act="toggle" data-id="${esc(i.id)}">${i.done?'✓':''}</button>
+  <div style="flex:1;min-width:0;cursor:pointer" data-act="edit" data-id="${esc(i.id)}">
+    ${S.ren===i.id?`<input class="inset" id="ren" value="${esc(i.title)}" style="padding:8px 12px">`:`<div class="t">${esc(i.title)} <span data-act="rename" data-id="${esc(i.id)}" style="color:var(--ac);padding:0 6px;font-size:16px;cursor:pointer">✎</span></div>`}
+    ${i.note?`<div class="muted">${esc(i.note)}</div>`:''}
+    ${safeUrl(i.link)?`<a class="lnk" href="${esc(i.link)}" target="_blank" rel="noopener">Открыть объявление ↗</a>`:''}
+  </div>
+  <div class="price">${+i.price?fm(i.price,i.cur||'UAH'):'—'}</div></div>`;
+
+function openSheet(i){
+  S.edit=i?{id:i.id,tab:i.tab}:{tab:S.tab};
+  const v=i||{title:'',price:'',cur:'UAH',note:'',link:'',done:false};
+  $('#ov').innerHTML=`<div id="bg"><div class="sheet">
+  <input class="inset" id="f-t" placeholder="Что сделать или купить" value="${esc(v.title)}" style="margin-bottom:10px">
+  <div style="display:flex;gap:8px;margin-bottom:10px"><input class="inset" id="f-p" type="number" min="0" placeholder="Цена" value="${v.price||''}"><select class="inset" id="f-c">${['UAH','EUR','USD'].map(c=>`<option${c===(v.cur||'UAH')?' selected':''}>${c}</option>`).join('')}</select></div>
+  <input class="inset" id="f-n" placeholder="Заметка или этап" value="${esc(v.note||'')}" style="margin-bottom:10px">
+  <input class="inset" id="f-l" placeholder="Ссылка на объявление" value="${esc(v.link||'')}" style="margin-bottom:10px">
+  <div style='display:flex;justify-content:space-between;align-items:center;margin:4px 2px 16px'><span class='muted'>Уже сделано</span><label class='sw'><input type='checkbox' id='f-d'${v.done?' checked':''}><span></span></label></div>
+  <div style="display:flex;gap:10px"><button class="on" data-act="save" style="flex:1">Сохранить</button>${i?'<button data-act="del">Удалить</button>':''}<button data-act="close">Отмена</button></div>
+  </div></div>`;
+}
+function closeSheet(){S.edit=null;$('#ov').innerHTML='';}
+
+async function saveSheet(){
+  const t=$('#f-t').value.trim(); if(!t) return;
+  let l=$('#f-l').value.trim(); if(l&&!/^https?:\/\//.test(l)) l='https://'+l;
+  const d={tab:S.edit.tab,title:t,price:+$('#f-p').value||0,cur:$('#f-c').value,note:$('#f-n').value.trim(),link:l,done:$('#f-d').checked};
+  const id=S.edit.id; closeSheet();
+  try{ id?await S.db.collection('items').doc(id).update(d):await S.db.collection('items').add(d); logEvt((id?'изменён':'добавлен')+' пункт «'+d.title+'» — '+TABS.find(x=>x[0]===d.tab)[1]); }catch(e){fail();}
+}
+async function delItem(){const id=S.edit.id,it=S.items.find(x=>x.id===id);closeSheet();try{await S.db.collection('items').doc(id).delete();logEvt('удалён пункт «'+(it?it.title:'')+'»');}catch(e){fail();}}
+const ST={todo:'Не начато',doing:'В работе',done:'Готово'},NEXT={todo:'doing',doing:'done',done:'todo'};
+const fdate=d=>d?d.split('-').reverse().join('.'):'';
+function stepRowHTML(x,n,cur){
+  const s=x.status||'todo';
+  return `<div class='row${s==='done'?' done':''}'>
+  <button class='chk${s==='doing'?' doing':''}' data-act='cycle' data-id='${esc(x.id)}'>${s==='done'?'✓':s==='doing'?'•':''}</button>
+  <div style='flex:1;min-width:0;cursor:pointer' data-act='stepedit' data-id='${esc(x.id)}'>
+    <div class='t'>${n+1}. ${esc(x.title)}${cur?`<span class='tag'>сейчас</span>`:''}</div>
+    ${x.date?`<div class='muted'>Дата: ${fdate(x.date)}</div>`:''}
+    ${x.note?`<div class='muted'>${esc(x.note)}</div>`:''}
+  </div></div>`;
+}
+function stepsHTML(p){
+  const st=S.disab.filter(x=>x.who===p).sort((a,b)=>(a.order||0)-(b.order||0));
+  const dn=st.filter(x=>x.status==='done').length, cur=st.find(x=>x.status!=='done');
+  return `<div style='display:flex;justify-content:space-between;align-items:baseline;margin-top:16px'><b>${esc(p)}</b><span class='muted'>${dn} из ${st.length}</span></div>
+  <div class='bar'><i style='width:${st.length?(dn/st.length*100).toFixed(0):0}%'></i></div>
+  <div class='muted' style='margin-bottom:6px'>${st.length?(cur?'Сейчас: '+esc(cur.title):'Все этапы пройдены'):'Этапов пока нет'}</div>
+  ${st.map((x,n)=>stepRowHTML(x,n,x===cur)).join('')}
+  <button data-act='addstep' data-who='${esc(p)}' style='width:100%;margin-top:10px'>+ Добавить этап</button>`;
+}
+function disabHTML(){
+  return `<div style='font-weight:600'>Оформление инвалидности</div>
+  <div class='muted' style='font-size:13px;margin-top:4px'>Кружок меняет статус: не начато → в работе → готово. Название открывает дату и заметку. Этапы общие: порядок уточняйте у врача или в соцзащите.</div>
+  ${['Заечка','Кицюнечка'].map(stepsHTML).join('')}`;
+}
+const houseOpts=()=>S.items.filter(i=>i.tab==='house'&&(+i.price||0)>0);
+const houseAvg=()=>{const o=houseOpts();return o.length?sum(o)/o.length:0;};
+function houseHTML(){
+  const n=houseOpts().length;
+  return `<div style='font-weight:600'>Жильё: что идёт в общий итог</div>
+  <div class='muted' style='font-size:13px;margin-top:4px'>${n>1?`Средняя цена по ${n} вариантам.`:n===1?'Один вариант: берётся его цена.':'Добавьте варианты с ценой, и здесь появится расчёт.'} Варианты взаимозаменяемы, поэтому в итог идёт одна цифра, а не сумма.</div>
+  ${n?money(houseAvg()):''}`;
+}
+const transOpts=()=>S.items.filter(i=>i.tab==='transport'&&(+i.price||0)>0);
+const transAvg=()=>{const o=transOpts();return o.length?sum(o)/o.length:0;};
+function transHTML(){
+  const n=transOpts().length;
+  return `<div style='font-weight:600'>Транспорт: что идёт в общий итог</div>
+  <div class='muted' style='font-size:13px;margin-top:4px'>${n>1?`Средняя цена по ${n} вариантам.`:n===1?'Один вариант: берётся его цена.':'Добавьте варианты с ценой, и здесь появится расчёт.'} Это разные способы добраться, поэтому в итог идёт одна цифра, а не сумма.</div>
+  ${n?money(transAvg()):''}`;
+}
+const unseen=()=>S.log.filter(e=>e.who!==S.me&&e.ts>S.seen).length;
+function logEvt(text){try{S.db.collection('log').add({who:S.me,text,ts:Date.now()}).catch(()=>{});}catch(e){}}
+function seenGet(n){try{return +(localStorage.getItem('seen:'+n))||0;}catch(e){return 0;}}
+function seenSet(){S.seen=Date.now();try{localStorage.setItem('seen:'+S.me,String(S.seen));}catch(e){}}
+function toast(msg){const el=$('#toast');if(!el)return;el.textContent=msg;el.style.opacity=1;clearTimeout(S.tt);S.tt=setTimeout(()=>{el.style.opacity=0;},6000);}
+function notifyEvt(e){const m=e.who+': '+e.text;toast(m);try{if('Notification' in window&&Notification.permission==='granted')new Notification('Переезд в Литву',{body:m});}catch(x){}}
+function logHTML(){
+  const can='Notification' in window&&Notification.permission!=='granted';
+  return `<div style='display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px'><span class='muted' style='font-size:13px'>Кто что менял. Новые сверху.</span>${can?`<button data-act='notif' style='font-size:14px;padding:8px 12px'>Уведомления</button>`:''}</div>
+  ${S.log.length?S.log.slice(0,200).map(e=>`<div class='row' style='padding:10px 2px'><div style='flex:1;min-width:0'><div style='font-size:15px'><b>${esc(e.who)}</b>: ${esc(e.text)}</div><div class='muted'>${new Date(e.ts).toLocaleString('ru-RU',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</div></div></div>`).join(''):`<p class='muted'>Изменений пока нет.</p>`}`;
+}
+async function cycle(id){const x=S.disab.find(s=>s.id===id);if(!x)return;try{await S.db.collection('disab').doc(id).update({status:NEXT[x.status||'todo']});logEvt('этап «'+x.title+'» ('+x.who+'): '+ST[NEXT[x.status||'todo']].toLowerCase());}catch(e){fail();}}
+function openStep(who,x){
+  S.edit={kind:'step',id:x?x.id:null,who};
+  const v=x||{title:'',status:'todo',date:'',note:''};
+  $('#ov').innerHTML=`<div id='bg'><div class='sheet'>
+  <div class='muted' style='margin-bottom:8px'>Этап: ${esc(who)}</div>
+  <input class='inset' id='s-t' placeholder='Название этапа' value='${esc(v.title)}' style='margin-bottom:10px'>
+  <select class='inset' id='s-s' style='width:100%;margin-bottom:10px'>${Object.keys(ST).map(k=>`<option value='${k}'${(v.status||'todo')===k?' selected':''}>${ST[k]}</option>`).join('')}</select>
+  <input class='inset' id='s-d' type='date' value='${esc(v.date||'')}' style='margin-bottom:10px'>
+  <input class='inset' id='s-n' placeholder='Заметка: куда, к кому, что взять' value='${esc(v.note||'')}' style='margin-bottom:16px'>
+  <div style='display:flex;gap:10px'><button class='on' data-act='savestep' style='flex:1'>Сохранить</button>${x?`<button data-act='delstep'>Удалить</button>`:''}<button data-act='close'>Отмена</button></div>
+  </div></div>`;
+}
+async function saveStep(){
+  const t=$('#s-t').value.trim(); if(!t) return;
+  const who=S.edit.who, id=S.edit.id;
+  const d={who,title:t,status:$('#s-s').value,date:$('#s-d').value,note:$('#s-n').value.trim()};
+  if(!id) d.order=S.disab.filter(x=>x.who===who).length+1;
+  closeSheet();
+  try{ id?await S.db.collection('disab').doc(id).update(d):await S.db.collection('disab').add(d); logEvt((id?'изменён':'добавлен')+' этап «'+d.title+'» — '+d.who); }catch(e){fail();}
+}
+async function delStep(){const id=S.edit.id,x=S.disab.find(s=>s.id===id);closeSheet();try{await S.db.collection('disab').doc(id).delete();logEvt('удалён этап «'+(x?x.title:'')+'» — '+(x?x.who:''));}catch(e){fail();}}
+async function toggle(id){const i=S.items.find(x=>x.id===id);if(!i)return;try{await S.db.collection('items').doc(id).update({done:!i.done});logEvt((i.done?'снята отметка «сделано»: «':'отмечено сделанным: «')+i.title+'»');}catch(e){fail();}}
+async function saveRename(v){
+  const id=S.ren; if(!id) return;
+  S.ren=null;
+  const t=(v||'').trim(), i=S.items.find(x=>x.id===id);
+  if(i&&t&&t!==i.title){try{await S.db.collection('items').doc(id).update({title:t});logEvt('переименовано: «'+i.title+'» → «'+t+'»');}catch(e){fail();}}
+  render();
+}
+async function saveMoney(){const v=+$('#sv').value||0,c=$('#svc').value;try{await S.db.doc('meta/money').set({saved:v,cur:c});logEvt('отложено: '+v+' '+c);}catch(e){fail();}}
+async function saveRates(){try{await S.db.doc('meta/rates').set({USD:+$('#rUSD').value||0,EUR:+$('#rEUR').value||0,date:'введён вручную '+new Date().toLocaleDateString('ru-RU')});logEvt('курс: USD '+(+$('#rUSD').value||0)+', EUR '+(+$('#rEUR').value||0));}catch(e){fail();}}
+
+async function login(){
+  const pw=$('#pw').value, who=$('#who').value;
+  if(pw.length<4){S.err='Пароль — минимум 4 символа';return render();}
+  try{
+    if(S.auth===null){
+      if(pw!==$('#pw2').value){S.err='Пароли не совпадают';return render();}
+      await S.db.doc('meta/auth').set({hash:await hash(pw)});
+    } else if(await hash(pw)!==S.auth){S.err='Неверный пароль';return render();}
+    S.me=who;S.err='';S.seen=seenGet(who);render();
+  }catch(e){S.err='Нет связи с базой';render();}
+}
+
+function render(){
+  let h;
+  if(!S.db) h='<div class="card" style="margin-top:12vh">Нет связи с базой. Откройте приложение в Claude под своим аккаунтом.</div>';
+  else if(S.auth===undefined) h=`<div class="card muted">${esc(S.err)||'Загрузка…'}</div>`;
+  else h=S.me?mainHTML():loginHTML();
+  if(h!==S.last){S.last=h;$('#app').innerHTML=h;}
+}
+
+document.addEventListener('click',e=>{
+  if(e.target.id==='bg'){closeSheet();return;}
+  if(e.target.closest('a')||e.target.tagName==='INPUT')return;
+  const el=e.target.closest('[data-act]'); if(!el)return;
+  const a=el.dataset.act;
+  if(a==='login')login();
+  else if(a==='logout'){S.me='';S.err='';render();}
+  else if(a==='tab'){S.tab=el.dataset.k;if(S.tab==='log')seenSet();render();}
+  else if(a==='toggle')toggle(el.dataset.id);
+  else if(a==='edit')openSheet(S.items.find(x=>x.id===el.dataset.id));
+  else if(a==='rename'){S.ren=el.dataset.id;render();const r=$('#ren');if(r){r.focus();r.select();}}
+  else if(a==='add')openSheet(null);
+  else if(a==='addstep')openStep(el.dataset.who,null);
+  else if(a==='stepedit'){const x=S.disab.find(s=>s.id===el.dataset.id);if(x)openStep(x.who,x);}
+  else if(a==='cycle')cycle(el.dataset.id);
+  else if(a==='savestep')saveStep();
+  else if(a==='delstep')delStep();
+  else if(a==='notif'){try{Notification.requestPermission().then(()=>render());}catch(e){}}
+  else if(a==='save')saveSheet();
+  else if(a==='del')delItem();
+  else if(a==='close')closeSheet();
+});
+document.addEventListener('change',e=>{
+  const t=e.target.id;
+  if(t==='sv'||t==='svc')saveMoney();
+  if(t==='rUSD'||t==='rEUR')saveRates();
+});
+document.addEventListener('keydown',e=>{
+  if(e.target.id==='ren'){if(e.key==='Enter')e.target.blur();if(e.key==='Escape'){S.ren=null;render();}return;}
+  if(e.key==='Enter'&&/^pw/.test(e.target.id||''))login();
+});
+document.addEventListener('focusout',e=>{if(e.target.id==='ren')saveRename(e.target.value);});
+
+(async()=>{
+  setTimeout(()=>{if(S.db&&S.auth===undefined){S.err='Данные не загрузились. Проверьте интернет и откройте страницу ещё раз.';render();}},10000);
+  S.db=window.claude?await window.claude.use('db'):null;
+  if(!S.db){render();return;}
+  const db=S.db;
+  db.collection('items').onSnapshot(s=>{S.items=s.docs.map(d=>({...(d.data()||{}),id:d.id}));render();},()=>{S.err='Нет связи с базой.';render();});
+  db.doc('meta/money').onSnapshot(s=>{if(s.exists)S.money=s.data();render();});
+  db.doc('meta/rates').onSnapshot(s=>{if(s.exists){const d=s.data();S.rates={USD:+d.USD||0,EUR:+d.EUR||0,date:d.date||''};}render();});
+  db.doc('meta/auth').onSnapshot(s=>{S.auth=s.exists?(s.data().hash||null):null;render();});
+  db.collection('disab').onSnapshot(s=>{S.disab=s.docs.map(d=>({...(d.data()||{}),id:d.id}));render();});
+  db.collection('log').onSnapshot(s=>{S.log=s.docs.map(d=>({...(d.data()||{}),id:d.id})).sort((a,b)=>(b.ts||0)-(a.ts||0));if(S.me)S.log.forEach(e=>{if(e.ts>S.t0&&e.who!==S.me&&!S.notified.has(e.id)){S.notified.add(e.id);notifyEvt(e);}});if(S.tab==='log'&&S.me)seenSet();render();});
+  render();
+})();
+</script>
+</body>
+</html>
