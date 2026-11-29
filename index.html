@@ -102,7 +102,7 @@ function mainHTML(){
   <div class="card">
     <div class="muted">Курс ПриватБанка: сколько гривен за 1 единицу</div>
     <div style="display:flex;gap:10px;margin:10px 0 8px"><label class="muted" style="flex:1">USD<input class="inset" id="rUSD" type="number" step="0.01" value="${S.rates.USD||''}"></label><label class="muted" style="flex:1">EUR<input class="inset" id="rEUR" type="number" step="0.01" value="${S.rates.EUR||''}"></label></div>
-    <div class="muted">Дата курса: ${esc(S.rates.date||'—')}</div><div class="muted stat" style="font-size:13px;min-height:18px;margin-top:4px">${esc(S.stat||'')}</div><div class="muted" style="font-size:11px;margin-top:6px">версия 3</div>
+    <div class="muted">Дата курса: ${esc(S.rates.date||'—')}</div><div class="muted stat" style="font-size:13px;min-height:18px;margin-top:4px">${esc(S.stat||'')}</div><div class="muted" style="font-size:11px;margin-top:6px">версия 4</div>
   </div>`;
 }
 
@@ -221,8 +221,8 @@ async function saveRename(v){
   if(i&&t&&t!==i.title){try{await S.db.collection('items').doc(id).update({title:t});logEvt('переименовано: «'+i.title+'» → «'+t+'»');}catch(e){fail();}}
   render();
 }
-async function saveMoney(q){const v=+$('#sv').value||0,c=$('#svc').value,d={saved:v,cur:c};draftSet('money',d);stat('Сохраняю…');try{await S.db.doc('meta/money').set(d);draftDel('money');stat('Сохранено');if(!q)logEvt('отложено: '+v+' '+c);}catch(e){stat('Не сохранилось: '+(e.code||e.message));fail();}}
-async function saveRates(q){const d={USD:+$('#rUSD').value||0,EUR:+$('#rEUR').value||0,date:'введён вручную '+new Date().toLocaleDateString('ru-RU')};draftSet('rates',d);stat('Сохраняю…');try{await S.db.doc('meta/rates').set(d);draftDel('rates');stat('Сохранено');if(!q)logEvt('курс: USD '+d.USD+', EUR '+d.EUR);}catch(e){stat('Не сохранилось: '+(e.code||e.message));fail();}}
+async function saveMoney(q){const v=+$('#sv').value||0,c=$('#svc').value,d={saved:v,cur:c};draftSet('money',d);stat('Сохраняю…');const tm=setTimeout(()=>stat(NOCON),8000);try{await S.db.doc('meta/money').set(d);clearTimeout(tm);draftDel('money');stat('Сохранено');if(!q)logEvt('отложено: '+v+' '+c);}catch(e){clearTimeout(tm);stat('Не сохранилось: '+(e.code||e.message));fail();}}
+async function saveRates(q){const d={USD:+$('#rUSD').value||0,EUR:+$('#rEUR').value||0,date:'введён вручную '+new Date().toLocaleDateString('ru-RU')};draftSet('rates',d);stat('Сохраняю…');const tm=setTimeout(()=>stat(NOCON),8000);try{await S.db.doc('meta/rates').set(d);clearTimeout(tm);draftDel('rates');stat('Сохранено');if(!q)logEvt('курс: USD '+d.USD+', EUR '+d.EUR);}catch(e){clearTimeout(tm);stat('Не сохранилось: '+(e.code||e.message));fail();}}
 
 async function login(){
   const pw=$('#pw').value, who=$('#who').value;
@@ -245,6 +245,7 @@ function subscribe(){
     db.collection('log').onSnapshot(s=>{S.log=s.docs.map(d=>({...(d.data()||{}),id:d.id})).sort((a,b)=>(b.ts||0)-(a.ts||0));if(S.me)S.log.forEach(e=>{if(e.ts>S.t0&&e.who!==S.me&&!S.notified.has(e.id)){S.notified.add(e.id);notifyEvt(e);}});if(S.tab==='log'&&S.me)seenSet();render();})
   ];
 }
+const NOCON='Нет связи с базой. Проверьте интернет и отключите VPN. Значение уже сохранено на телефоне и отправится, когда связь появится.';
 const DK='draft:';
 function draftSet(k,v){try{localStorage.setItem(DK+k,JSON.stringify(v));}catch(e){}}
 function draftGet(k){try{return JSON.parse(localStorage.getItem(DK+k)||'null');}catch(e){return null;}}
