@@ -81,7 +81,7 @@ function mainHTML(){
   const L=S.items.filter(i=>i.tab===S.tab), all=sum(S.items.filter(i=>i.tab!=='house'&&i.tab!=='transport'))+houseAvg()+transAvg(), sv=toUAH({price:S.money.saved,cur:S.money.cur}), left=Math.max(0,all-sv), pct=all?Math.min(100,sv/all*100):0;
   return `<div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px">
   <div><div class="muted">Вы вошли: ${esc(S.me)}</div><h2 style="margin:2px 0 0">Переезд в Литву</h2></div>
-  <button data-act="export">Копия</button> <button data-act="import">Загрузить</button> <button data-act="logout">Выйти</button></div>
+  <button data-act="logout">Выйти</button></div>
   <div class="card">
     <div class="muted">Всего нужно на переезд</div>${money(all)}${houseOpts().length?`<div class='muted' style='margin-top:6px'>в том числе жильё (средняя): ${fm(houseAvg(),'UAH')}</div>`:''}${transOpts().length?`<div class='muted' style='margin-top:6px'>в том числе транспорт (средняя): ${fm(transAvg(),'UAH')}</div>`:''}
     <div class="bar"><i style="width:${pct.toFixed(1)}%"></i></div>
