@@ -62,7 +62,7 @@ const S={db:null,me:'',tab:'transport',items:[],money:{saved:0,cur:'UAH'},rates:
 const n0=v=>Math.round(v).toLocaleString('ru-RU');
 const fm=(v,c)=>isFinite(v)?n0(v)+' '+C[c]:'—';
 const money=u=>`<div class="big">${fm(u,'UAH')}</div><div class="muted">${fm(u/S.rates.USD,'USD')} · ${fm(u/S.rates.EUR,'EUR')}</div>`;
-const toUAH=i=>(+i.price||0)*(i.cur==='UAH'?1:(S.rates[i.cur]||0));
+const toUAH=i=>{const p=+i.price||0,m=+i.pmax||0;const v=m>p?(p+m)/2:p;return v*(i.cur==='UAH'?1:(S.rates[i.cur]||0));};
 const sum=l=>l.reduce((s,i)=>s+toUAH(i),0);
 const safeUrl=u=>/^https:\/\//.test(u||'');
 const fail=()=>{S.err='Не сохранилось. Проверьте связь и права доступа.';render();};
@@ -106,6 +106,7 @@ function mainHTML(){
   </div>`;
 }
 
+const priceTxt=i=>{const p=+i.price||0;if(!p)return '—';const c=i.cur||'UAH';return (+i.pmax>p)?`${n0(p)}–${n0(+i.pmax)} ${C[c]}`:fm(p,c);};
 const rowHTML=i=>`<div class="row${i.done?' done':''}">
   <button class="chk" data-act="toggle" data-id="${esc(i.id)}">${i.done?'✓':''}</button>
   <div style="flex:1;min-width:0;cursor:pointer" data-act="edit" data-id="${esc(i.id)}">
@@ -113,14 +114,14 @@ const rowHTML=i=>`<div class="row${i.done?' done':''}">
     ${i.note?`<div class="muted">${esc(i.note)}</div>`:''}
     ${safeUrl(i.link)?`<a class="lnk" href="${esc(i.link)}" target="_blank" rel="noopener">Открыть объявление ↗</a>`:''}
   </div>
-  <div class="price">${+i.price?fm(i.price,i.cur||'UAH'):'—'}</div></div>`;
+  <div class="price">${priceTxt(i)}</div><button data-act="edit" data-id="${esc(i.id)}" style="padding:2px 8px;font-size:20px;line-height:1;margin-left:6px;box-shadow:none;background:none;color:var(--m)">⋯</button></div>`;
 
 function openSheet(i){
   S.edit=i?{id:i.id,tab:i.tab}:{tab:S.tab};
   const v=i||{title:'',price:'',cur:'UAH',note:'',link:'',done:false};
   $('#ov').innerHTML=`<div id="bg"><div class="sheet">
   <input class="inset" id="f-t" placeholder="Что сделать или купить" value="${esc(v.title)}" style="margin-bottom:10px">
-  <div style="display:flex;gap:8px;margin-bottom:10px"><input class="inset" id="f-p" type="number" min="0" placeholder="Цена" value="${v.price||''}"><select class="inset" id="f-c">${['UAH','EUR','USD'].map(c=>`<option${c===(v.cur||'UAH')?' selected':''}>${c}</option>`).join('')}</select></div>
+  <div style="display:flex;gap:8px;margin-bottom:10px"><input class="inset" id="f-p" type="number" min="0" placeholder="Цена от" value="${v.price||''}" style="min-width:0"><input class="inset" id="f-pm" type="number" min="0" placeholder="до" value="${v.pmax||''}" style="min-width:0"><select class="inset" id="f-c">${['UAH','EUR','USD'].map(c=>`<option${c===(v.cur||'UAH')?' selected':''}>${c}</option>`).join('')}</select></div>
   <input class="inset" id="f-n" placeholder="Заметка или этап" value="${esc(v.note||'')}" style="margin-bottom:10px">
   <input class="inset" id="f-l" placeholder="Ссылка на объявление" value="${esc(v.link||'')}" style="margin-bottom:10px">
   <div style='display:flex;justify-content:space-between;align-items:center;margin:4px 2px 16px'><span class='muted'>Уже сделано</span><label class='sw'><input type='checkbox' id='f-d'${v.done?' checked':''}><span></span></label></div>
@@ -132,7 +133,7 @@ function closeSheet(){S.edit=null;$('#ov').innerHTML='';}
 async function saveSheet(){
   const t=$('#f-t').value.trim(); if(!t) return;
   let l=$('#f-l').value.trim(); if(l&&!/^https?:\/\//.test(l)) l='https://'+l;
-  const d={tab:S.edit.tab,title:t,price:+$('#f-p').value||0,cur:$('#f-c').value,note:$('#f-n').value.trim(),link:l,done:$('#f-d').checked};
+  const d={tab:S.edit.tab,title:t,price:+$('#f-p').value||0,pmax:+$('#f-pm').value||0,cur:$('#f-c').value,note:$('#f-n').value.trim(),link:l,done:$('#f-d').checked};
   const id=S.edit.id; closeSheet();
   try{ id?await S.db.collection('items').doc(id).update(d):await S.db.collection('items').add(d); logEvt((id?'изменён':'добавлен')+' пункт «'+d.title+'» — '+TABS.find(x=>x[0]===d.tab)[1]); }catch(e){fail();}
 }
