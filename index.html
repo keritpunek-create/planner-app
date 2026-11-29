@@ -221,8 +221,8 @@ async function saveRename(v){
   if(i&&t&&t!==i.title){try{await S.db.collection('items').doc(id).update({title:t});logEvt('переименовано: «'+i.title+'» → «'+t+'»');}catch(e){fail();}}
   render();
 }
-async function saveMoney(){const v=+$('#sv').value||0,c=$('#svc').value;try{await S.db.doc('meta/money').set({saved:v,cur:c});logEvt('отложено: '+v+' '+c);}catch(e){fail();}}
-async function saveRates(){try{await S.db.doc('meta/rates').set({USD:+$('#rUSD').value||0,EUR:+$('#rEUR').value||0,date:'введён вручную '+new Date().toLocaleDateString('ru-RU')});logEvt('курс: USD '+(+$('#rUSD').value||0)+', EUR '+(+$('#rEUR').value||0));}catch(e){fail();}}
+async function saveMoney(q){const v=+$('#sv').value||0,c=$('#svc').value;try{await S.db.doc('meta/money').set({saved:v,cur:c});if(!q)logEvt('отложено: '+v+' '+c);}catch(e){fail();}}
+async function saveRates(q){try{await S.db.doc('meta/rates').set({USD:+$('#rUSD').value||0,EUR:+$('#rEUR').value||0,date:'введён вручную '+new Date().toLocaleDateString('ru-RU')});if(!q)logEvt('курс: USD '+(+$('#rUSD').value||0)+', EUR '+(+$('#rEUR').value||0));}catch(e){fail();}}
 
 async function login(){
   const pw=$('#pw').value, who=$('#who').value;
@@ -270,6 +270,7 @@ async function importBackup(file){
   render();
 }
 function render(){
+  const ae=document.activeElement;if(ae&&(ae.id==='sv'||ae.id==='rUSD'||ae.id==='rEUR')&&S.last)return;
   let h;
   if(!S.ready) h=`<div class="card muted">${esc(S.err)||'Загрузка…'}</div>`;
   else h=S.me?mainHTML():loginHTML();
@@ -305,11 +306,12 @@ document.addEventListener('change',e=>{
   if(t==='rUSD'||t==='rEUR')saveRates();
   if(t==='imp'){importBackup(e.target.files[0]);e.target.value='';}
 });
+document.addEventListener('input',e=>{const t=e.target.id;if(t==='sv')saveMoney(true);if(t==='rUSD'||t==='rEUR')saveRates(true);});
 document.addEventListener('keydown',e=>{
   if(e.target.id==='ren'){if(e.key==='Enter')e.target.blur();if(e.key==='Escape'){S.ren=null;render();}return;}
   if(e.key==='Enter'&&/^pw/.test(e.target.id||''))login();
 });
-document.addEventListener('focusout',e=>{if(e.target.id==='ren')saveRename(e.target.value);});
+document.addEventListener('focusout',e=>{if(e.target.id==='ren')saveRename(e.target.value);if(['sv','rUSD','rEUR'].includes(e.target.id))render();});
 
 const FB={apiKey:"AIzaSyAa7DlyIF7g78IxVwFsk24spm9Bj9MwYvw",authDomain:"planner-263a5.firebaseapp.com",projectId:"planner-263a5",storageBucket:"planner-263a5.firebasestorage.app",messagingSenderId:"592684997449",appId:"1:592684997449:web:8bdfceb032eeeddaf29898"};
 const MAIL={'Заечка':'zaechka@planner.app','Кицюнечка':'kitsyunechka@planner.app'};
