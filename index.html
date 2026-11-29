@@ -5,8 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="icon" type="image/png" href="family-icon.png">
-<link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#e6ebf1">
 <link rel="apple-touch-icon" href="family-icon.png">
 <title>Переезд в Литву</title>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -15,7 +13,6 @@
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#e6ebf1;--d:#c3cad4;--l:#ffffff;--t:#2b3440;--m:#7b8594;--ac:#3b7cf6;--ok:#30a46c;--bad:#e5484d}
 *{box-sizing:border-box}
-html,body{overscroll-behavior-y:none}
 body{margin:0 auto;max-width:560px;padding:0 16px 40px;background:var(--bg);color:var(--t);font:16px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif}
 .card{background:var(--bg);border-radius:22px;box-shadow:8px 8px 16px var(--d),-8px -8px 16px var(--l);padding:18px;margin:14px 0}
 .inset{width:100%;min-width:0;background:var(--bg);border:0;border-radius:14px;padding:12px 14px;font:inherit;color:var(--t);box-shadow:inset 4px 4px 8px var(--d),inset -4px -4px 8px var(--l);outline:none}
@@ -84,7 +81,7 @@ function mainHTML(){
   const L=S.items.filter(i=>i.tab===S.tab), all=sum(S.items.filter(i=>i.tab!=='house'&&i.tab!=='transport'))+houseAvg()+transAvg(), sv=toUAH({price:S.money.saved,cur:S.money.cur}), left=Math.max(0,all-sv), pct=all?Math.min(100,sv/all*100):0;
   return `<div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px">
   <div><div class="muted">Вы вошли: ${esc(S.me)}</div><h2 style="margin:2px 0 0">Переезд в Литву</h2></div>
-  </div>
+  <button data-act="export">Копия</button> <button data-act="import">Загрузить</button> <button data-act="logout">Выйти</button></div>
   <div class="card">
     <div class="muted">Всего нужно на переезд</div>${money(all)}${houseOpts().length?`<div class='muted' style='margin-top:6px'>в том числе жильё (средняя): ${fm(houseAvg(),'UAH')}</div>`:''}${transOpts().length?`<div class='muted' style='margin-top:6px'>в том числе транспорт (средняя): ${fm(transAvg(),'UAH')}</div>`:''}
     <div class="bar"><i style="width:${pct.toFixed(1)}%"></i></div>
@@ -327,6 +324,5 @@ firebase.auth().onAuthStateChanged(u=>{
   render();
 });
 </script>
-<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');</script>
 </body>
 </html>
